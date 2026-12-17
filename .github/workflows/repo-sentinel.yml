@@ -1,0 +1,33 @@
+# Written by spark-repo-sentinel. It is rebuilt when you answer "npx spark-repo-sentinel@latest ask ci" or "ask cd"
+# again, so edits here do not last. To remove it: npx spark-repo-sentinel@latest answer ci no, then answer cd no.
+name: spark-repo-sentinel
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '23 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: spark-repo-sentinel
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+      # Runs outside the checkout, so an .npmrc in the code under review cannot change npx.
+      - name: spark-repo-sentinel
+        working-directory: ${{ runner.temp }}
+        env:
+          npm_config_registry: https://registry.npmjs.org/
+        run: npx --yes spark-repo-sentinel@latest ci "$GITHUB_WORKSPACE"
